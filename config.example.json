@@ -1,0 +1,18 @@
+{
+  "server": { "host": "127.0.0.1", "port": 9010 },
+  "security": { "mode": "local" },
+  "storage": { "path": "./data", "retentionDays": 14 },
+  "collector": { "sampleIntervalMs": 1000, "maxQueryTextLength": 8192 },
+  "databases": [
+    {
+      "id": "my-postgres",
+      "name": "My PostgreSQL",
+      "host": "127.0.0.1",
+      "port": 5432,
+      "database": "postgres",
+      "username": "monitor",
+      "password": "REPLACE_ME",
+      "sslMode": "prefer"
+    }
+  ]
+}

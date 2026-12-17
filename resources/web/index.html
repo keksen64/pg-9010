@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PG 9010</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/vendor/echarts.min.js"></script>
+  <script defer src="/i18n.js"></script>
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>PG 9010</div>
+    <nav data-i18n-aria-label="Views" aria-label="Views"><button id="navOverview" class="nav selected" data-i18n="Instances">Instances</button><button id="navActivity" class="nav" data-i18n="Top Activity">Top Activity</button></nav>
+    <div class="preferences">
+      <button id="theme" class="quiet" data-i18n-aria-label="Toggle theme" aria-label="Toggle theme">Light theme</button>
+      <details class="settings">
+        <summary class="button" data-i18n="Settings">Настройки</summary>
+        <div class="settings-panel">
+          <label><span data-i18n="Language">Язык</span> <select id="language"><option value="ru">Русский</option><option value="en">English</option></select></label>
+          <label><span data-i18n="Time zone">Часовой пояс</span> <select id="zone"></select></label>
+        </div>
+      </details>
+    </div>
+  </header>
+  <main>
+    <p hidden id="demoHint" data-i18n="Demo · Sample data. Select the red spike and open Top SQL to see which sessions waited for locks."></p>
+    <section id="overview">
+      <div class="heading"><div><h1 data-i18n="Instances">Instances</h1><p data-i18n="PostgreSQL session activity and sampling status">PostgreSQL session activity and sampling status</p></div><button id="refreshOverview" data-i18n="Refresh">Refresh</button></div>
+      <div id="instances" class="instances"></div>
+    </section>
+    <section id="activity" hidden>
+      <div class="heading activity-heading"><div><h1 data-i18n="Top Activity">Top Activity</h1><p id="loading" role="status" hidden data-i18n="Loading activity…">Loading activity…</p></div><div class="controls">
+        <label><span data-i18n="Instance">Instance</span> <select id="instance"></select></label>
+        <details id="rangePicker">
+          <summary class="button" id="rangeSummary"><span id="rangeLabel">Период</span> ▾</summary>
+          <div class="range-popover">
+            <div class="range-edit"><h2 data-i18n="Absolute range">Absolute range</h2>
+        <div class="custom controls" id="custom">
+          <label><span data-i18n="From">From</span> <input type="text" id="from" placeholder="YYYY-MM-DD HH:MM" maxlength="16" autocomplete="off" spellcheck="false"></label><button id="fromCalendar" class="calendar-button" aria-expanded="false" aria-controls="calendar" data-i18n-aria-label="Choose date">▦</button>
+          <label><span data-i18n="To">To</span> <input type="text" id="to" placeholder="YYYY-MM-DD HH:MM" maxlength="16" autocomplete="off" spellcheck="false"></label><button id="toCalendar" class="calendar-button" aria-expanded="false" aria-controls="calendar" data-i18n-aria-label="Choose date">▦</button>
+          <div id="calendar" hidden></div>
+          <div class="range-actions"><button id="apply" data-i18n="Apply range">Apply range</button></div>
+        </div>
+            </div>
+            <div class="range-presets">
+              <h2 data-i18n="Quick ranges">Quick ranges</h2>
+        <label><span data-i18n="Period">Period</span> <select id="preset"><option value="300000" data-i18n="Last 5 minutes">Last 5 minutes</option><option value="900000" data-i18n="Last 15 minutes">Last 15 minutes</option><option value="3600000" data-i18n="Last hour">Last hour</option><option value="14400000" data-i18n="Last 4 hours">Last 4 hours</option><option value="86400000" data-i18n="Last 24 hours">Last 24 hours</option><option value="custom" data-i18n="Custom range">Custom range</option></select></label>
+              <div id="quickRanges"></div>
+            </div>
+            <div class="range-options controls">
+              <label class="range-zone"><span data-i18n="Time zone">Time zone</span> <select id="rangeZone"></select></label>
+              <div class="range-actions">
+        <button id="previous" data-i18n-title="Return to the previous interval" title="Return to the previous interval" disabled data-i18n="← Previous">← Previous</button>
+        <button id="live" aria-pressed="true" data-i18n="Live">Live</button>
+              </div>
+              <div class="range-actions">
+        <label><span data-i18n="Auto-refresh">Auto-refresh</span> <select id="auto"><option value="0" selected data-i18n="Off">Off</option><option value="5000" data-i18n="5 s">5 s</option><option value="15000" data-i18n="15 s">15 s</option><option value="30000" data-i18n="30 s">30 s</option></select></label>
+              </div>
+            </div>
+          </div>
+        </details>
+        <button id="reload" data-i18n-title="Refresh selected interval" title="Refresh selected interval" data-i18n="Refresh now">Refresh now</button>
+      </div></div>
+      <div id="activeFilters" class="active-filters" hidden>
+        <div><strong data-i18n="Active activity filters">Применён фильтр активности</strong><div class="controls" id="filterChips"></div></div>
+        <button id="clearFilters" data-i18n="× Clear filters">× Сбросить фильтры</button>
+      </div>
+      <div id="metrics" class="metrics"></div>
+      <section class="panel">
+        <div class="panel-header">
+          <div><h2 data-i18n="Activity over time">Activity over time</h2><p id="chartHint" data-i18n="Drag to select a time range. Use the slider to zoom.">Drag to select a time range. Use the slider to zoom.</p></div>
+          <div class="controls">
+            <label><span data-i18n="Profile">Profile</span> <select id="kind"><option value="active" data-i18n="Active SQL only">Active SQL only</option><option value="idleTransaction" data-i18n="Idle in transaction">Idle in transaction</option><option value="background" data-i18n="Background (no SQL state)">Background (no SQL state)</option></select></label>
+            <label><span data-i18n="Backend">Backend</span> <select id="worker"><option value="all" data-i18n="All backends">All backends</option><option value="client" data-i18n="Client">Client</option><option value="parallel" data-i18n="Parallel workers">Parallel workers</option><option value="background" data-i18n="Background">Background</option></select></label>
+            <label><span data-i18n="Breakdown">Breakdown</span> <select id="breakdown"><option value="class" data-i18n="Wait classes">Wait classes</option><option value="event" data-i18n="Wait events">Wait events</option></select></label>
+            <label><span data-i18n="Wait class">Wait class</span> <select id="waitClass"><option value="" data-i18n="All classes">All classes</option></select></label>
+          </div>
+        </div>
+        <div class="chart-size"><div id="chart" data-i18n-aria-label="Average active sessions chart" aria-label="Average active sessions chart"></div><div id="selection" hidden></div></div>
+      </section>
+      <section id="detail" class="panel detail" hidden></section>
+      <section class="panel analysis">
+        <div class="panel-header"><h2 data-i18n="Activity breakdown">Activity breakdown</h2><div class="controls">
+          <label><span data-i18n="Filter">Filter</span> <input id="search" type="search" data-i18n-placeholder="Search rows" placeholder="Search rows" maxlength="200"></label>
+          <label><span data-i18n="Sort">Sort</span> <select id="sort"><option value="time" data-i18n="Highest activity">Highest activity</option><option value="ascending" data-i18n="Lowest activity">Lowest activity</option><option value="label" data-i18n="Name or ID">Name or ID</option></select></label>
+          <a id="export" class="button" href="/api/export" data-i18n="Export CSV">Export CSV</a>
+        </div></div>
+        <div class="tabs" id="tabs" data-i18n-aria-label="Top activity groups" aria-label="Top activity groups"></div>
+        <div class="table-size" id="tables"></div>
+      </section>
+    </section>
+    <div id="notice" role="status" hidden></div>
+  </main>
+</body>
+</html>

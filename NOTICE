@@ -1,0 +1,15 @@
+PG 9010
+Copyright 2026 keksen64
+
+This product includes software developed at The Apache Software Foundation.
+Apache ECharts 5.6.0 (Apache-2.0, including BSD-licensed D3 code)
+https://github.com/apache/echarts/tree/5.6.0
+Gson 2.13.2 (Apache-2.0), Google
+https://github.com/google/gson/tree/gson-parent-2.13.2
+PostgreSQL JDBC Driver 42.7.15 (BSD-2-Clause), PostgreSQL Global Development Group
+https://github.com/pgjdbc/pgjdbc
+H2 Database Engine 2.3.232 (MPL-2.0), H2 Group
+Source code for the unmodified H2 components is available at
+https://repo.maven.apache.org/maven2/com/h2database/h2/2.3.232/h2-2.3.232-sources.jar
+
+See licenses/ and the third-party licenses in META-INF/ in the packaged JAR.
